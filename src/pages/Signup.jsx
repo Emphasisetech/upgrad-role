@@ -68,7 +68,7 @@ export default function Signup() {
     <div className="page-center">
       <div className="card auth-card">
         <div className="auth-title">Create account</div>
-        <div className="auth-sub">Start building your NextRole profile</div>
+        <div className="auth-sub">Start building your upGradRole profile</div>
 
         <form className="auth-form" onSubmit={onSubmit}>
           <label className="auth-label">

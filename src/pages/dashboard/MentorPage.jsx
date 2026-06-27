@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import {
   askMentorAndStore,
   fetchMentorHistory,
+  fetchMentorThreads,
   fetchRecentMentorQuestions,
+  createMentorThread,
 } from '../../lib/data';
 import { useAuth } from '../../auth/AuthProvider';
 
@@ -13,6 +15,8 @@ export default function MentorPage() {
   const [error, setError] = useState('');
   const [messages, setMessages] = useState([]);
   const [recentQuestions, setRecentQuestions] = useState([]);
+  const [threads, setThreads] = useState([]);
+  const [activeThreadId, setActiveThreadId] = useState(null);
 
   const suggestionQuestions = [
     'I am not sure what to do next, can you help?',
@@ -25,11 +29,15 @@ export default function MentorPage() {
   useEffect(() => {
     let mounted = true;
     async function load() {
+      const loadedThreads = await fetchMentorThreads({ userId: user.id, limit: 20 });
+      const defaultThreadId = loadedThreads[0]?.id ?? null;
       const [history, recents] = await Promise.all([
-        fetchMentorHistory({ userId: user.id, limit: 20 }),
-        fetchRecentMentorQuestions({ userId: user.id, limit: 10 }),
+        fetchMentorHistory({ userId: user.id, threadId: defaultThreadId, limit: 20 }),
+        fetchRecentMentorQuestions({ userId: user.id, threadId: defaultThreadId, limit: 10 }),
       ]);
       if (!mounted) return;
+      setThreads(loadedThreads);
+      setActiveThreadId(defaultThreadId);
       setMessages(history);
       setRecentQuestions(recents);
     }
@@ -45,11 +53,16 @@ export default function MentorPage() {
     if (!question) return;
     setBusy(true);
     try {
-      await askMentorAndStore({ userId: user.id, message: question });
+      const threadId = activeThreadId;
+      await askMentorAndStore({ userId: user.id, message: question, threadId });
+      const reloadedThreads = await fetchMentorThreads({ userId: user.id, limit: 20 });
+      const selectedThreadId = threadId ?? reloadedThreads[0]?.id ?? null;
       const [history, recents] = await Promise.all([
-        fetchMentorHistory({ userId: user.id, limit: 20 }),
-        fetchRecentMentorQuestions({ userId: user.id, limit: 10 }),
+        fetchMentorHistory({ userId: user.id, threadId: selectedThreadId, limit: 20 }),
+        fetchRecentMentorQuestions({ userId: user.id, threadId: selectedThreadId, limit: 10 }),
       ]);
+      setThreads(reloadedThreads);
+      setActiveThreadId(selectedThreadId);
       setMessages(history);
       setRecentQuestions(recents);
       setPrompt('');
@@ -65,9 +78,30 @@ export default function MentorPage() {
     await askQuestion(prompt);
   }
 
-  function onNewChat() {
+  async function onNewChat() {
     setPrompt('');
     setError('');
+    try {
+      const thread = await createMentorThread({ userId: user.id, title: 'New chat' });
+      const reloadedThreads = await fetchMentorThreads({ userId: user.id, limit: 20 });
+      setThreads(reloadedThreads);
+      setActiveThreadId(thread.id);
+      setMessages([]);
+      setRecentQuestions([]);
+    } catch (err) {
+      setError(err?.message ?? 'Failed to create chat');
+    }
+  }
+
+  async function openThread(threadId) {
+    setActiveThreadId(threadId);
+    setError('');
+    const [history, recents] = await Promise.all([
+      fetchMentorHistory({ userId: user.id, threadId, limit: 20 }),
+      fetchRecentMentorQuestions({ userId: user.id, threadId, limit: 10 }),
+    ]);
+    setMessages(history);
+    setRecentQuestions(recents);
   }
 
   return (
@@ -79,16 +113,16 @@ export default function MentorPage() {
           </button>
           <h4>Recent</h4>
           <div className="mentor-recent">
-            {recentQuestions.length ? (
-              recentQuestions.map((q) => (
+            {threads.length ? (
+              threads.map((t) => (
                 <button
-                  key={q.id}
-                  className="mentor-recent-item"
-                  onClick={() => askQuestion(q.content)}
+                  key={t.id}
+                  className={`mentor-recent-item ${activeThreadId === t.id ? 'active' : ''}`}
+                  onClick={() => openThread(t.id)}
                   disabled={busy}
-                  title={q.content}
+                  title={t.title}
                 >
-                  {q.content}
+                  {t.title}
                 </button>
               ))
             ) : (
@@ -111,6 +145,16 @@ export default function MentorPage() {
               </button>
             ))}
           </div>
+
+      {recentQuestions.length ? (
+        <div className="mentor-bubbles" style={{ marginBottom: 12 }}>
+          {recentQuestions.slice(0, 5).map((q) => (
+            <button key={q.id} onClick={() => askQuestion(q.content)} disabled={busy}>
+              {q.content}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {error ? <div className="auth-error">{error}</div> : null}
 

@@ -154,13 +154,45 @@ using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
 -- ===== AI Mentor chat history (per user) =====
+create table if not exists public.mentor_threads (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.mentor_threads enable row level security;
+
+create policy "Mentor threads readable by owner"
+on public.mentor_threads
+for select
+to authenticated
+using (auth.uid() = user_id);
+
+create policy "Mentor threads insertable by owner"
+on public.mentor_threads
+for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Mentor threads updatable by owner"
+on public.mentor_threads
+for update
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
 create table if not exists public.mentor_messages (
   id bigserial primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
+  thread_id bigint references public.mentor_threads(id) on delete cascade,
   role text not null check (role in ('user','assistant','system')),
   content text not null,
   created_at timestamptz not null default now()
 );
+
+alter table public.mentor_messages add column if not exists thread_id bigint references public.mentor_threads(id) on delete cascade;
 
 alter table public.mentor_messages enable row level security;
 
@@ -174,7 +206,17 @@ create policy "Mentor messages insertable by owner"
 on public.mentor_messages
 for insert
 to authenticated
-with check (auth.uid() = user_id);
+with check (
+  auth.uid() = user_id
+  and (
+    thread_id is null
+    or exists (
+      select 1
+      from public.mentor_threads t
+      where t.id = thread_id and t.user_id = auth.uid()
+    )
+  )
+);
 
 -- ===== Helper RPC (optional): increment jobs_applied =====
 create or replace function public.increment_jobs_applied(p_user_id uuid)

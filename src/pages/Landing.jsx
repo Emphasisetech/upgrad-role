@@ -108,10 +108,9 @@ export default function Landing() {
       <header className={`navbar ${scrolled ? 'scrolled' : ''}`} id="navbar">
         <nav className="nav-container">
           <div className="logo">
-            <span className="logo-next">Ne</span>
-            <span className="logo-x">x</span>
-            <span className="logo-next">tRole.</span>
-            <span className="logo-app">App</span>
+            <span className="logo-primary">up</span>
+            <span className="logo-accent">Grad</span>
+            <span className="logo-primary">Role</span>
           </div>
           <ul className={`nav-links ${menuOpen ? 'open' : ''}`} id="nav-links">
             <li>
@@ -194,11 +193,11 @@ export default function Landing() {
           <h1 className="hero-title">
             We Don't Just Give You A Job.
             <br />
-            We Guide You To Your <span className="highlight">Best NextRole!</span>
+            We Guide You To Your <span className="highlight">Best upGradRole!</span>
           </h1>
           <div className="hero-underline"></div>
           <p className="hero-sub">
-            NextRole App Transforms Your Resume Into A Digital Profile, Tailors It
+            upGradRole Transforms Your Resume Into A Digital Profile, Tailors It
             For Every Role, Matches You With The Right Opportunities, And Prepares
             You To Ace Interviews — All In One Powerful Platform.
           </p>
@@ -256,8 +255,8 @@ export default function Landing() {
             <p className="section-label">About Us</p>
             <h2 className="section-title">India's Most Trusted Hiring Platform</h2>
             <p className="about-desc">
-              At NextRole App, we're redefining the way professionals showcase
-              their careers. NextRole App transforms traditional resumes into
+              At upGradRole, we're redefining the way professionals showcase
+              their careers. upGradRole transforms traditional resumes into
               visually compelling, AI-powered digital profiles – making it easier
               than ever to present your skills, experience, and achievements in a
               modern, shareable format.
@@ -266,7 +265,7 @@ export default function Landing() {
               Our platform empowers job seekers and professionals to stand out in a
               competitive market by turning static documents into dynamic personal
               brands. Whether you're applying for your next opportunity or
-              building a strong online presence, NextRole App helps you tell your
+              building a strong online presence, upGradRole helps you tell your
               story – clearly, confidently, and creatively.
             </p>
             <p className="about-desc">
@@ -280,7 +279,7 @@ export default function Landing() {
         <div className="contact-section">
           <h2 className="section-title center">Contact Us</h2>
           <div className="contact-grid">
-            <ContactCard icon="📧" title="Email Us" text="support@nextrole.app" />
+            <ContactCard icon="📧" title="Email Us" text="support@upgradrole.app" />
             <ContactCard icon="📞" title="Call Us" text="+91 70878 08262" />
             <ContactCard icon="📍" title="Location" text="Mohali, Punjab, India" />
           </div>
@@ -370,7 +369,7 @@ export default function Landing() {
       <section className="jobs" id="jobs">
         <div className="section-container">
           <div className="jobs-header">
-            <h2 className="section-title">Smarter Match For Your NextRole App</h2>
+            <h2 className="section-title">Smarter Match For Your upGradRole</h2>
             <p className="jobs-sub">
               Our AI analyzes thousands of job postings to find the perfect
               matches for your skills and career goals.
@@ -566,10 +565,9 @@ export default function Landing() {
         <div className="footer-container">
           <div className="footer-brand">
             <div className="logo">
-              <span className="logo-next">Ne</span>
-              <span className="logo-x">x</span>
-              <span className="logo-next">tRole.</span>
-              <span className="logo-app">App</span>
+              <span className="logo-primary">up</span>
+              <span className="logo-accent">Grad</span>
+              <span className="logo-primary">Role</span>
             </div>
             <p>
               India's Most Trusted AI-Powered Hiring Platform. Transforming
@@ -612,7 +610,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="footer-bottom">
-          <p>© 2025 NextRole.App. All rights reserved. Made with ❤️ in India.</p>
+          <p>© 2025 upGradRole. All rights reserved. Made with ❤️ in India.</p>
         </div>
       </footer>
     </>

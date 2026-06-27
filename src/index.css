@@ -47,9 +47,8 @@ body {
 }
 
 .logo { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.3px; }
-.logo-next { color: var(--white); }
-.logo-x { color: var(--green); }
-.logo-app { color: var(--green); }
+.logo-primary { color: var(--white); }
+.logo-accent { color: var(--green); }
 
 .nav-links { display: flex; list-style: none; gap: 24px; }
 .nav-link {
@@ -1384,6 +1383,11 @@ body {
 .mentor-recent-item:hover {
   background: rgba(255, 255, 255, 0.09);
   color: var(--text);
+}
+.mentor-recent-item.active {
+  background: rgba(132, 204, 22, 0.16);
+  color: #d9f99d;
+  border: 1px solid rgba(132, 204, 22, 0.35);
 }
 .mentor-recent-item:disabled {
   opacity: 0.6;
